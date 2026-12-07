@@ -69,20 +69,20 @@ jobs:
     steps:
     - uses: actions/checkout@v3
     - name: Set up nodeJS
-      # Это готовый воркфлоу для установки Node.js на раннер
+      # Ready-made action that installs Node.js on the runner
       uses: actions/setup-node@v3
       with:
-        # Это параметр воркфлоу, указывающий нужную версию Node.js
+        # Node.js version
         node-version: 18
 
     - name: Install dependencies
-      # Эта команда устанавливает зависимости для фронтенда
+      # Install frontend dependencies
       run: |
         cd frontend/
         npm ci
 
     - name: Test frontend
-      # Запускаем тесты
+      # Run the tests
       run: |
         cd frontend/
         npm run test
@@ -124,22 +124,22 @@ jobs:
         with:
           context: ./nginx/
           push: true
-          # Тут вместо username должен быть ваш логин на Docker Hub
+          # Docker Hub namespace
           tags: membranaa/kitty_nginx:latest 
   deploy:
     runs-on: ubuntu-latest
     needs: 
-      # Дождёмся билда всех образов 
+      # Wait for all images to be built 
       - build_and_push_to_docker_hub
       - build_frontend_and_push_to_docker_hub
       - build_gateway_and_push_to_docker_hub
     steps:
     - name: Checkout repo
       uses: actions/checkout@v3
-    # Копируем docker-compose.production.yml на продакшен-сервер
+    # Copy docker-compose.production.yml to the production server
     - name: Copy docker-compose.yml via ssh
       uses: appleboy/scp-action@master
-    # Передаём параметры для action appleboy/scp-action:
+    # Parameters for appleboy/scp-action:
       with:
         host: ${{ secrets.HOST }}
         username: ${{ secrets.USER }}
@@ -171,4 +171,4 @@ jobs:
       with:
         to: ${{ secrets.TELEGRAM_TO }}
         token: ${{ secrets.TELEGRAM_TOKEN }}
-        message: Деплой успешно выполнен! 
+        message: Deployment succeeded! 

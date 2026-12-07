@@ -1,71 +1,43 @@
-![GitHub Workflow Status](https://github.com/membrana2030/kittygram_final/actions/workflows/main.yml/badge.svg)
+![CI/CD](https://github.com/membrana2030/kittygram_final/actions/workflows/main.yml/badge.svg)
 
-# Kittygram – платформа для любителей котиков
+# Kittygram: containerized deployment with CI/CD
 
-**Kittygram** – это веб-приложение, где пользователи могут выкладывать фотографии своих котиков, добавлять их имя, год рождения, цвет шерсти, а также просматривать котиков других пользователей.
+A course project from the Yandex Practicum Python backend program. Kittygram is a small social app for
+cat photos: users sign up, post their cats with a name, birth year and coat color, and browse other users' cats.
 
-## Функциональность проекта
+The Django REST backend, the React frontend and the checks in `tests/` were provided by the course
+(their UI text and test messages are in Russian). **My part was the infrastructure:** containerizing the app,
+the Nginx gateway, the production Compose file and the CI/CD pipeline that tested, built, published and
+deployed it to a cloud server.
 
--  Публикация фото котиков
--  Указание имени, года рождения и цвета котика
--  Просмотр и лайки котиков других пользователей
--  Админка для управления контентом
--  Авторизация и регистрация пользователей
+## What I built
 
----
+- **Dockerfiles** for the backend (Gunicorn), the frontend (build stage that copies static files) and the Nginx gateway.
+- **Docker Compose** for local runs and a separate `docker-compose.production.yml` that pulls images from Docker Hub.
+- **Nginx gateway** that serves the React build and static/media files and proxies `/api/` and `/admin/` to the backend.
+- **GitHub Actions pipeline** ([main.yml](.github/workflows/main.yml)) on every push to `main`:
+  1. backend: flake8 and Django tests against a PostgreSQL service container;
+  2. frontend: Jest tests;
+  3. build and push three images to Docker Hub;
+  4. deploy: copy the Compose file over SSH, pull, restart, run migrations and collect static files;
+  5. Telegram notification on success.
+- Secrets (Docker Hub, SSH key, Telegram token) live in GitHub Actions secrets; configuration comes from `.env`.
 
-## 🛠 Стек технологий
+The production server was a course VM and is no longer running.
 
-- **Backend:** Python 3, Django REST Framework, PostgreSQL
-- **Frontend:** NodeJS
-- **DevOps:** Docker, Docker Compose, GitHub Actions, Nginx
-- **CI/CD:** Автоматическое тестирование и деплой через GitHub Actions
-- **Хостинг:** Сервер на Ubuntu + Docker
+## Stack
 
----
+Python, Django REST Framework, PostgreSQL, React, Nginx, Gunicorn, Docker, Docker Compose, GitHub Actions.
 
-##  Установка и запуск
+## Run locally
 
-### 1 Клонирование репозитория:
-
-bash
+```bash
 git clone https://github.com/membrana2030/kittygram_final.git
 cd kittygram_final
+cp .env.example .env        # then edit the values
+docker compose up -d --build
+docker compose exec backend python manage.py migrate
+docker compose exec backend python manage.py collectstatic
+```
 
-### 2️ Настройка .env файла:
-Создайте файл .env в корне проекта и заполните его на основе .env.example:
-
-POSTGRES_DB=kittygram
-POSTGRES_USER=your_user
-POSTGRES_PASSWORD=your_password
-DB_HOST=db
-DB_PORT=5432
-DJANGO_SECRET_KEY=your_secret_key
-
-### 3️ Запуск контейнеров:
-docker-compose up -d --build
-- Backend будет доступен на http://localhost:8000
-- Frontend – http://localhost
-- PostgreSQL – в контейнере db
-- Nginx – http://localhost
-
-### 4️ Применение миграций и сборка статики:
-docker-compose exec backend python manage.py migrate
-docker-compose exec backend python manage.py collectstatic
-
-### Автоматический деплой (CI/CD)
-Проект настроен на автоматический деплой с помощью GitHub Actions:
-
-При пуше в main запускаются тесты.
-Если тесты пройдены, Docker-образы отправляются в Docker Hub.
-Обновляется сервер и автоматически перезапускаются контейнеры.
-В Telegram отправляется уведомление о деплое.
-
-# Как убедиться, что деплой сработал?
-
-1. Перейти по https://kittygrammembrana.hopto.org/
-2. Проверить, что сайт работает корректно.
-
-### Автор
-Разработчик: Lev Fridman (https://github.com/membrana2030)
-Проект создан в рамках учебного задания.
+The app is served by the gateway at http://localhost:9000.
