@@ -1,5 +1,3 @@
-![CI/CD](https://github.com/membrana2030/kittygram_final/actions/workflows/main.yml/badge.svg)
-
 # Kittygram: containerized deployment with CI/CD
 
 A course project from the Yandex Practicum Python backend program. Kittygram is a small social app for
